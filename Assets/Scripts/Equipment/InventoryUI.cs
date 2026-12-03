@@ -53,7 +53,7 @@ public class InventoryUI : MonoBehaviour
 
     void Update()
     {
-        if (PausaUI.IsPaused) return;
+        if (PausaUI.IsPaused || MisionUI.IsReading) return;
 
         bool wheelOpen = weaponWheel != null && weaponWheel.IsOpen;
         if (inventoryAction != null && inventoryAction.WasPressedThisFrame() && !wheelOpen)

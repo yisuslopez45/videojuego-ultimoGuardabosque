@@ -64,7 +64,7 @@ public class HudUI : MonoBehaviour
     {
         if (crosshair == null || equipment == null) return;
         bool hasWeapon = equipment.CurrentWeapon != null;
-        bool inventoryOpen = (inventory != null && inventory.IsOpen) || (weaponWheel != null && weaponWheel.IsOpen);
+        bool inventoryOpen = (inventory != null && inventory.IsOpen) || (weaponWheel != null && weaponWheel.IsOpen) || MisionUI.IsReading;
         bool scoped = shooter != null && shooter.IsScoped;
 
         //La mira solo aparece mientras se apunta (clic derecho); con el catalejo se usa la suya propia

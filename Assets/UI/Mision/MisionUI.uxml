@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="MisionUI.uss" />
+    <ui:VisualElement name="mision-root" class="mision-root" picking-mode="Ignore">
+        <!-- Aviso que sale al estar cerca del buzon -->
+        <ui:Label name="prompt" text="E: Leer el correo" class="prompt" picking-mode="Ignore" />
+
+        <ui:VisualElement name="overlay" class="overlay">
+            <!-- Hoja 1: cartel SE BUSCA. Los hijos se colocan en % sobre la imagen (1493 x 2000) -->
+            <ui:VisualElement name="cartel" class="cartel">
+                <ui:Label name="subtitulo" text="CAZADORES FURTIVOS" class="subtitulo" />
+                <ui:Label name="encabezado" text="MISIÓN DEL GUARDABOSQUE" class="encabezado" />
+                <ui:VisualElement class="cuadro-dialogo">
+                    <ui:Label name="dialogo-cartel" text="" class="dialogo" />
+                </ui:VisualElement>
+                <ui:VisualElement name="pie-cartel" class="pie pie--cartel" />
+            </ui:VisualElement>
+
+            <!-- Hoja 2: los osos -->
+            <ui:VisualElement name="hoja-osos" class="hoja-osos">
+                <ui:Label name="titulo-osos" text="LOS ÚLTIMOS OSOS" class="titulo-osos" />
+                <ui:VisualElement name="imagen-osos" class="imagen-osos" />
+                <ui:VisualElement class="cuadro-osos">
+                    <ui:Label name="dialogo-osos" text="" class="dialogo dialogo--osos" />
+                </ui:VisualElement>
+                <ui:VisualElement name="pie-osos" class="pie pie--osos" />
+            </ui:VisualElement>
+
+            <!-- Pie compartido: MisionUI.cs lo mueve a la hoja que este visible -->
+            <ui:VisualElement name="controles" class="controles">
+                <ui:Label name="contador" text="1 / 4" class="contador" />
+                <ui:Label text="E · Espacio · clic" class="pista" />
+                <ui:Button name="btn-continuar" text="Continuar »" class="btn-continuar" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

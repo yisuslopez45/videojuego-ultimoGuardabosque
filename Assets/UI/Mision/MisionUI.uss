@@ -1,0 +1,187 @@
+/* Paleta del cartel: papel envejecido y tinta cafe */
+:root {
+    --tinta: rgb(74, 46, 30);
+    --tinta-suave: rgb(118, 84, 58);
+    --papel: rgb(236, 214, 178);
+    --papel-oscuro: rgb(214, 186, 146);
+    --crema: rgb(240, 224, 196);
+    -unity-font-definition: url("Fuentes/Rye-Regular.ttf");
+}
+
+.mision-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ---------- Aviso del buzon ---------- */
+.prompt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 140px;
+    -unity-text-align: middle-center;
+    font-size: 22px;
+    color: var(--crema);
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Fondo ---------- */
+.overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- Hoja 1: cartel (imagen 1493 x 2000) ---------- */
+.cartel {
+    width: 717px;
+    height: 960px;
+    background-image: url("Imagenes/cartel_se_busca.jpg");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.subtitulo {
+    position: absolute;
+    left: 6%;
+    width: 85.4%;
+    top: 32.6%;
+    height: 6.6%;
+    font-size: 34px;
+    color: var(--tinta);
+    -unity-text-align: middle-center;
+}
+
+.encabezado {
+    position: absolute;
+    left: 6%;
+    width: 85.4%;
+    top: 41.9%;
+    height: 2.6%;
+    font-size: 15px;
+    color: var(--crema);
+    -unity-text-align: middle-center;
+    letter-spacing: 3px;
+}
+
+.cuadro-dialogo {
+    position: absolute;
+    left: 51.8%;
+    width: 38.8%;
+    top: 47.6%;
+    height: 37.4%;
+    justify-content: center;
+}
+
+.dialogo {
+    font-size: 24px;
+    color: var(--tinta);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-paragraph-spacing: 6px;
+}
+
+.pie--cartel {
+    position: absolute;
+    left: 7%;
+    width: 84%;
+    top: 88.4%;
+    height: 8.4%;
+}
+
+/* ---------- Hoja 2: los osos ---------- */
+.hoja-osos {
+    width: 1100px;
+    padding: 28px 40px 24px 40px;
+    background-color: var(--papel);
+    border-width: 6px;
+    border-color: var(--tinta);
+    border-radius: 6px;
+    align-items: center;
+}
+
+.titulo-osos {
+    font-size: 40px;
+    color: var(--tinta);
+    margin-bottom: 14px;
+}
+
+.imagen-osos {
+    width: 1008px;
+    height: 562px;
+    background-image: url("Imagenes/osos.jpg");
+    -unity-background-scale-mode: scale-and-crop;
+    border-width: 5px;
+    border-color: var(--tinta-suave);
+}
+
+.cuadro-osos {
+    width: 1008px;
+    height: 120px;
+    margin-top: 14px;
+    padding: 10px 20px;
+    border-width: 2px;
+    border-color: var(--tinta-suave);
+    border-radius: 6px;
+    justify-content: center;
+}
+
+.dialogo--osos {
+    font-size: 24px;
+}
+
+.pie--osos {
+    width: 1008px;
+    height: 70px;
+    margin-top: 12px;
+}
+
+/* ---------- Controles compartidos ---------- */
+.controles {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+}
+
+.contador {
+    font-size: 18px;
+    color: var(--tinta-suave);
+    width: 90px;
+}
+
+.pista {
+    font-size: 15px;
+    color: var(--tinta-suave);
+}
+
+.btn-continuar {
+    font-size: 22px;
+    color: var(--crema);
+    background-color: var(--tinta);
+    border-width: 2px;
+    border-color: rgb(46, 28, 18);
+    border-radius: 6px;
+    padding: 8px 22px;
+    margin: 0;
+}
+
+.btn-continuar:hover {
+    background-color: var(--tinta-suave);
+}
+
+.btn-continuar:active {
+    background-color: rgb(46, 28, 18);
+}
