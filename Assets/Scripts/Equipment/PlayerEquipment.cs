@@ -78,6 +78,34 @@ public class PlayerEquipment : MonoBehaviour
         if (notify) OnEquipmentChanged?.Invoke();
     }
 
+    //Suelta el arma: cae al suelo con fisica y desaparece pasado un tiempo (lo usan los enemigos al morir)
+    public GameObject DropWeapon(float lifetime = 60f)
+    {
+        if (weaponInstance == null) return null;
+        GameObject dropped = weaponInstance;
+        dropped.transform.SetParent(null, true);
+
+        var bounds = new Bounds(dropped.transform.position, Vector3.zero);
+        bool hasBounds = false;
+        foreach (Renderer r in dropped.GetComponentsInChildren<Renderer>())
+        {
+            if (!hasBounds) { bounds = r.bounds; hasBounds = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+        var box = dropped.AddComponent<BoxCollider>();
+        box.center = dropped.transform.InverseTransformPoint(bounds.center);
+        box.size = dropped.transform.InverseTransformVector(bounds.size);
+        box.size = new Vector3(Mathf.Abs(box.size.x), Mathf.Abs(box.size.y), Mathf.Abs(box.size.z));
+        var body = dropped.AddComponent<Rigidbody>();
+        body.mass = 3f;
+        if (lifetime > 0f) Destroy(dropped, lifetime);
+
+        weaponInstance = null;
+        CurrentWeapon = null;
+        OnEquipmentChanged?.Invoke();
+        return dropped;
+    }
+
     // ---------- Accesorios ----------
 
     public bool IsEquipped(ItemData item)

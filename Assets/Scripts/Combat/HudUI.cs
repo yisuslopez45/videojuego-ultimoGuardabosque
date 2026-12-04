@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-//HUD del jugador: mira en el centro y municion del arma equipada
+//HUD del jugador: mira, municion, vida, resistencia, mira del catalejo, daño recibido y avisos
 [RequireComponent(typeof(UIDocument))]
 public class HudUI : MonoBehaviour
 {
@@ -21,6 +21,18 @@ public class HudUI : MonoBehaviour
     private Label scopeZoom;
     private Label weaponName, magLabel, reserveLabel, reloadLabel, controlsHint;
     private float gap;
+
+    //Vida, daño y avisos
+    private VisualElement healthFill, damageVignette, deathOverlay;
+    private Label messageLabel;
+    private PlayerHealth playerHealth;
+    private float damageFlash;
+    private float messageTimer;
+    private Texture2D vignetteTexture;
+
+    //Cualquier script puede mostrar un aviso corto en pantalla (por ejemplo, la municion recogida)
+    private static event System.Action<string> MessageRequested;
+    public static void ShowMessage(string text) => MessageRequested?.Invoke(text);
 
     void OnEnable()
     {
@@ -48,11 +60,36 @@ public class HudUI : MonoBehaviour
             scopeLayer.Insert(0, scopeOverlay);
         }
         if (shooter != null) shooter.OnAmmoChanged += RefreshAmmo;
+
+        healthFill = root.Q("health-fill");
+        damageVignette = root.Q("damage-vignette");
+        deathOverlay = root.Q("death-overlay");
+        messageLabel = root.Q<Label>("hud-message");
+        if (damageVignette != null)
+        {
+            if (vignetteTexture == null) vignetteTexture = CreateVignette();
+            damageVignette.style.backgroundImage = new StyleBackground(vignetteTexture);
+        }
+        if (shooter != null && shooter.player != null) playerHealth = shooter.player.GetComponent<PlayerHealth>();
+        if (playerHealth != null)
+        {
+            playerHealth.OnDamaged += HandleDamaged;
+            playerHealth.OnDied += HandleDied;
+            playerHealth.OnRespawned += HandleRespawned;
+        }
+        MessageRequested += HandleMessage;
     }
 
     void OnDisable()
     {
         if (shooter != null) shooter.OnAmmoChanged -= RefreshAmmo;
+        if (playerHealth != null)
+        {
+            playerHealth.OnDamaged -= HandleDamaged;
+            playerHealth.OnDied -= HandleDied;
+            playerHealth.OnRespawned -= HandleRespawned;
+        }
+        MessageRequested -= HandleMessage;
     }
 
     void Start()
@@ -74,6 +111,8 @@ public class HudUI : MonoBehaviour
         controlsHint.style.display = hasWeapon && !inventoryOpen && !scoped ? DisplayStyle.Flex : DisplayStyle.None;
         UpdateScope(scoped);
         UpdateStamina();
+        UpdateHealth();
+        UpdateMessage();
         if (!hasWeapon) return;
 
         //La mira se abre o se cierra suavemente segun la dispersion actual
@@ -83,6 +122,80 @@ public class HudUI : MonoBehaviour
         bottom.style.top = gap;
         left.style.left = -gap - 12f;
         right.style.left = gap;
+    }
+
+    // ---------- Vida y daño ----------
+
+    void UpdateHealth()
+    {
+        if (playerHealth == null || healthFill == null) return;
+        float ratio = playerHealth.Health / Mathf.Max(playerHealth.maxHealth, 1f);
+        healthFill.style.width = Length.Percent(ratio * 100f);
+        healthFill.EnableInClassList("health-fill--low", ratio < 0.3f);
+
+        //Borde rojo: destello al recibir un disparo y fijo cuando queda poca vida
+        damageFlash = Mathf.MoveTowards(damageFlash, 0f, 2f * Time.deltaTime);
+        float lowHealth = Mathf.Clamp01((0.4f - ratio) / 0.4f) * 0.55f;
+        if (damageVignette != null) damageVignette.style.opacity = Mathf.Max(damageFlash, lowHealth);
+    }
+
+    void HandleDamaged(float amount)
+    {
+        damageFlash = Mathf.Clamp01(damageFlash + 0.35f + amount / 60f);
+    }
+
+    void HandleDied()
+    {
+        if (deathOverlay == null) return;
+        deathOverlay.style.display = DisplayStyle.Flex;
+        deathOverlay.schedule.Execute(() => deathOverlay.AddToClassList("death-overlay--visible"));
+    }
+
+    void HandleRespawned()
+    {
+        if (deathOverlay == null) return;
+        deathOverlay.RemoveFromClassList("death-overlay--visible");
+        deathOverlay.style.display = DisplayStyle.None;
+        damageFlash = 0f;
+    }
+
+    //Textura del borde: transparente en el centro y roja hacia los bordes
+    static Texture2D CreateVignette()
+    {
+        const int size = 128;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f;
+                float dy = (y + 0.5f) / size * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy) / 1.414f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, d));
+                pixels[y * size + x] = new Color32(170, 18, 10, (byte)(a * 220f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        return tex;
+    }
+
+    // ---------- Avisos ----------
+
+    void HandleMessage(string text)
+    {
+        if (messageLabel == null) return;
+        messageLabel.text = text;
+        messageLabel.AddToClassList("hud-message--visible");
+        messageTimer = 2.5f;
+    }
+
+    void UpdateMessage()
+    {
+        if (messageTimer <= 0f || messageLabel == null) return;
+        messageTimer -= Time.deltaTime;
+        if (messageTimer <= 0f) messageLabel.RemoveFromClassList("hud-message--visible");
     }
 
     //Resistencia al correr: la barra aparece al gastarla y se pone roja si el jugador esta agotado

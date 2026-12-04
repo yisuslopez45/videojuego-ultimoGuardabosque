@@ -1,6 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="HudUI.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <!-- Borde rojo al recibir daño (la textura la genera HudUI.cs) -->
+        <ui:VisualElement name="damage-vignette" class="damage-vignette" picking-mode="Ignore" />
         <!-- Mira del catalejo: el circulo y la reticula (ScopeOverlay) los inserta HudUI.cs aqui -->
         <ui:VisualElement name="scope-layer" class="scope-layer" picking-mode="Ignore">
             <ui:VisualElement name="scope-info" class="scope-info" picking-mode="Ignore">
@@ -34,6 +36,17 @@
             <ui:VisualElement class="stamina-track" picking-mode="Ignore">
                 <ui:VisualElement name="stamina-fill" class="stamina-fill" picking-mode="Ignore" />
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="health" class="health" picking-mode="Ignore">
+            <ui:Label text="Vida" class="health-label" picking-mode="Ignore" />
+            <ui:VisualElement class="health-track" picking-mode="Ignore">
+                <ui:VisualElement name="health-fill" class="health-fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="hud-message" text="" class="hud-message" picking-mode="Ignore" />
+        <ui:VisualElement name="death-overlay" class="death-overlay" picking-mode="Ignore">
+            <ui:Label text="Has caído" class="death-title" picking-mode="Ignore" />
+            <ui:Label text="Reapareciendo..." class="death-subtitle" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:Label name="controls-hint" text="Clic der.: apuntar   ·   Clic izq.: disparar   ·   R: recargar   ·   Tab: armas   ·   I: accesorios" class="controls-hint" picking-mode="Ignore" />
     </ui:VisualElement>

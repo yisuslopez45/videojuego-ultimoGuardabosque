@@ -58,6 +58,8 @@ public class ItemData : ScriptableObject
     public float aimFov = 45f;
     [Tooltip("Retroceso: grados que sube la camara en cada disparo")]
     public float recoil = 2f;
+    [Tooltip("Distancia a la que los enemigos oyen el disparo (cerca dan la alarma, lejos van a mirar)")]
+    public float noiseRadius = 40f;
 
     [Header("Sonidos")]
     public AudioClip shotSound;

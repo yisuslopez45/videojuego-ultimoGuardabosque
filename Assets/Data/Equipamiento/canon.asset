@@ -34,7 +34,9 @@ MonoBehaviour:
   explosionRadius: 4
   aimFov: 50
   recoil: 7
+  noiseRadius: 80
   shotSound: {fileID: 8300000, guid: c6c8083eb1271f9c397e7146b07708ff, type: 3}
+  shotVolume: 1
   reloadSound: {fileID: 8300000, guid: 0cdf944c29db1c2dc9fd348606d6cf80, type: 3}
   reloadSoundDelay: 0
   hasScope: 0
