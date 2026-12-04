@@ -11,6 +11,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     public Color hitColor = new Color(1f, 0.35f, 0.3f);
     [Tooltip("Segundos que el cuerpo queda en el suelo antes de desaparecer (0 = se queda)")]
     public float corpseTime = 0f;
+    [Tooltip("Municion que deja su arma al caer, en cargadores (0 = no deja municion)")]
+    public float ammoDropMagazines = 2f;
 
     public float Health { get; private set; }
     public bool IsDead { get; private set; }
@@ -50,9 +52,20 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         animator.SetTrigger(DieHash);
 
-        //Suelta el arma (cae con fisica)
+        //Suelta el arma (cae con fisica); el jugador puede recogerla para conseguir municion
         var equipment = GetComponent<PlayerEquipment>();
-        if (equipment != null) equipment.DropWeapon();
+        if (equipment != null)
+        {
+            ItemData weapon = equipment.CurrentWeapon;
+            GameObject dropped = equipment.DropWeapon();
+            if (dropped != null && weapon != null && ammoDropMagazines > 0f)
+            {
+                var pickup = dropped.AddComponent<AmmoPickup>();
+                pickup.weapon = weapon;
+                //Minimo 4 balas, para que las armas de un solo tiro (mosquete, cañon) tambien den algo util
+                pickup.amount = Mathf.Max(4, Mathf.RoundToInt(weapon.magazineSize * ammoDropMagazines));
+            }
+        }
 
         //Deja de moverse y de bloquear el paso / los disparos
         var agent = GetComponent<NavMeshAgent>();

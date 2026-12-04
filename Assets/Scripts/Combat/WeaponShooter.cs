@@ -177,6 +177,8 @@ public class WeaponShooter : MonoBehaviour
         GetAmmo(weapon).magazine--;
         lookAheadTimer = hipFireLookTime;
         weaponAnimator.PlayFire();
+        //Los enemigos cercanos oyen el disparo
+        EnemyPerception.ReportNoise(player.transform.position, weapon.noiseRadius);
         PlayShotSound(weapon);
 
         //Direccion: centro de la camara con dispersion aleatoria dentro de un cono
