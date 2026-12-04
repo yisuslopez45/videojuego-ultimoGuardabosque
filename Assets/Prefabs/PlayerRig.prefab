@@ -164,6 +164,7 @@ GameObject:
   - component: {fileID: 1305001919745508126}
   - component: {fileID: 6318180121314311311}
   - component: {fileID: 2801941727599079203}
+  - component: {fileID: 248733698876245370}
   m_Layer: 0
   m_Name: GuardabosquePlayer
   m_TagString: Untagged
@@ -376,6 +377,23 @@ MonoBehaviour:
   aimBreathVolume: 0.45
   breathFastStopAt: 0.7
   breathFastFade: 1.2
+--- !u!114 &248733698876245370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4211805703948541810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 719836a79909b22eaac9668e60981fca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 100
+  regenDelay: 6
+  regenRate: 8
+  respawnDelay: 3
+  hitShake: 1.5
 --- !u!1 &5425735496059902266
 GameObject:
   m_ObjectHideFlags: 0
@@ -555,6 +573,7 @@ GameObject:
   - component: {fileID: 683352012508809610}
   - component: {fileID: 6203520858998530730}
   - component: {fileID: 5976699509321989572}
+  - component: {fileID: 1183815015874826624}
   m_Layer: 0
   m_Name: HudUI
   m_TagString: Untagged
@@ -618,6 +637,20 @@ MonoBehaviour:
   weaponWheel: {fileID: 2912822212210810561}
   crosshairPixelsPerDegree: 6
   crosshairMinGap: 5
+--- !u!114 &1183815015874826624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6038738434123979934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0828d13af5cc1bcfb475d05152dcb79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAwarenessUI
+  maxDistance: 70
+  heightOffset: 0.55
 --- !u!1 &8110333342708488316
 GameObject:
   m_ObjectHideFlags: 0
