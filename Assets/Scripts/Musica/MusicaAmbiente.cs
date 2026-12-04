@@ -4,6 +4,7 @@ using UnityEngine;
 //Musica de fondo segun donde este el guardabosque: fuera de toda zona suena la musica por defecto
 //(exploracion) y al entrar en una ZonaMusica se cambia con un fundido suave.
 //Cada pista tiene su propio AudioSource y se pausa al apagarse, asi al volver sigue por donde iba.
+//Si algun enemigo ha dado la alarma suena la musica de combate, por encima de cualquier zona.
 public class MusicaAmbiente : MonoBehaviour
 {
     [Tooltip("Musica que suena fuera de todas las zonas")]
@@ -14,9 +15,18 @@ public class MusicaAmbiente : MonoBehaviour
     [Tooltip("Si esta vacio se busca al guardabosque al empezar")]
     public Transform jugador;
 
+    [Header("Combate")]
+    [Tooltip("Suena mientras algun enemigo este alerta (te ha visto o te esta buscando)")]
+    public AudioClip musicaCombate;
+    [Tooltip("Segundos que tarda en entrar la musica de combate (mas rapido que el fundido normal)")]
+    public float duracionFundidoCombate = 0.8f;
+    [Tooltip("Segundos que sigue sonando el combate despues de que los enemigos se calmen")]
+    public float mantenerCombate = 4f;
+
     private ZonaMusica[] zonas;
     private readonly Dictionary<AudioClip, AudioSource> fuentes = new Dictionary<AudioClip, AudioSource>();
     private AudioClip actual;
+    private float ultimoCombate = -Mathf.Infinity;
 
     void Start()
     {
@@ -39,10 +49,13 @@ public class MusicaAmbiente : MonoBehaviour
 
     void Update()
     {
-        actual = MusicaSegunPosicion();
+        if (HayCombate()) ultimoCombate = Time.unscaledTime;
+        bool enCombate = musicaCombate != null && Time.unscaledTime - ultimoCombate < mantenerCombate;
+        actual = enCombate ? musicaCombate : MusicaSegunPosicion();
 
         //Tiempo real: la musica sigue cambiando aunque el juego este congelado (carta, rueda...)
-        float paso = duracionFundido > 0f ? volumen * Time.unscaledDeltaTime / duracionFundido : 1f;
+        float duracion = enCombate ? duracionFundidoCombate : duracionFundido;
+        float paso = duracion > 0f ? volumen * Time.unscaledDeltaTime / duracion : 1f;
         if (actual != null) Fuente(actual);
         foreach (var par in fuentes)
         {
@@ -57,6 +70,16 @@ public class MusicaAmbiente : MonoBehaviour
             fuente.volume = Mathf.MoveTowards(fuente.volume, suena ? volumen : 0f, paso);
             if (!suena && fuente.isPlaying && fuente.volume <= 0f) fuente.Pause();
         }
+    }
+
+    //Algun enemigo vivo ha dado la alarma (EnemyPerception lo activa al verte y lo quita al calmarse)
+    static bool HayCombate()
+    {
+        foreach (EnemyPerception enemigo in EnemyPerception.All)
+        {
+            if (enemigo != null && enemigo.IsAlerted && !enemigo.IsDead) return true;
+        }
+        return false;
     }
 
     //Zona de mayor prioridad que contiene al jugador, o la musica por defecto
