@@ -59,6 +59,8 @@ public class PausaUI : MonoBehaviour
         //El Esc que cierra la rueda de armas tampoco
         if (inventory != null && (inventory.IsOpen || inventory.ClosedFrame == Time.frameCount)) return;
         if (weaponWheel != null && (weaponWheel.IsOpen || weaponWheel.ClosedFrame == Time.frameCount)) return;
+        //Ni el que cierra la carta de mision del buzon
+        if (MisionUI.IsReading || MisionUI.ClosedFrame == Time.frameCount) return;
 
         if (IsPaused) Continuar();
         else Pausar();

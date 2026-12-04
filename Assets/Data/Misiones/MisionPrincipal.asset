@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3ec0bd28d7389e36a01a3fafb106b98, type: 3}
+  m_Name: MisionPrincipal
+  m_EditorClassIdentifier: Assembly-CSharp::MisionData
+  subtitulo: CAZADORES FURTIVOS
+  encabezado: "MISI\xD3N DEL GUARDABOSQUE"
+  paginasCartel:
+  - "Guardabosque: si est\xE1s leyendo esto, eres el \xFAltimo que queda."
+  - Hace unas semanas llegaron estos hombres al bosque. Son cazadores furtivos.
+  - 'Han acabado con casi toda la fauna del lugar: ciervos, lobos, aves... nada se
+    les escapa.'
+  - "Ahora van tras los \xFAltimos osos. A varios ya los tienen encerrados en jaulas,
+    en sus campamentos."
+  tituloOsos: "LOS \xDALTIMOS OSOS"
+  paginasOsos:
+  - "Estos son los osos que a\xFAn resisten. Sin ellos, el bosque no sobrevivir\xE1."
+  - "Tu misi\xF3n: protege a los osos de los cazadores y libera a los que est\xE1n
+    en cautiverio."
+  - "El bosque conf\xEDa en ti. Buena suerte, guardabosque."
+  textoContinuar: Continuar
+  textoAceptar: "Aceptar misi\xF3n"

@@ -91,7 +91,7 @@ public class WeaponWheelUI : MonoBehaviour
 
     void Update()
     {
-        if (wheelAction == null || equipment == null || PausaUI.IsPaused) return;
+        if (wheelAction == null || equipment == null || PausaUI.IsPaused || MisionUI.IsReading) return;
 
         if (!IsOpen)
         {
