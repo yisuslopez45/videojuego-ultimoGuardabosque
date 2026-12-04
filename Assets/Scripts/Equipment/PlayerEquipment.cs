@@ -79,9 +79,9 @@ public class PlayerEquipment : MonoBehaviour
     }
 
     //Suelta el arma: cae al suelo con fisica y desaparece pasado un tiempo (lo usan los enemigos al morir)
-    public void DropWeapon(float lifetime = 60f)
+    public GameObject DropWeapon(float lifetime = 60f)
     {
-        if (weaponInstance == null) return;
+        if (weaponInstance == null) return null;
         GameObject dropped = weaponInstance;
         dropped.transform.SetParent(null, true);
 
@@ -103,6 +103,7 @@ public class PlayerEquipment : MonoBehaviour
         weaponInstance = null;
         CurrentWeapon = null;
         OnEquipmentChanged?.Invoke();
+        return dropped;
     }
 
     // ---------- Accesorios ----------
