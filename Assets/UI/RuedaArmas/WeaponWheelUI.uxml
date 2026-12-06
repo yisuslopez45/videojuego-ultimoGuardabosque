@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="WeaponWheelUI.uss" />
+    <Style src="../Comun/Teclas.uss" />
     <ui:VisualElement name="wheel-overlay" class="wheel-overlay">
         <ui:VisualElement name="wheel-area" class="wheel-area">
             <!-- El anillo (WeaponWheelRing) lo inserta WeaponWheelUI.cs como primer hijo -->
@@ -27,6 +28,7 @@
                 <ui:Label name="info-state" text="EN MANO" class="info-state" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Label text="Elige con el ratón · Clic o suelta Tab para equipar · Esc: cancelar · I: accesorios" class="wheel-hint" />
+        <!-- Ayudas con teclas dibujadas (las crea WeaponWheelUI.cs) -->
+        <ui:VisualElement name="wheel-hints" class="wheel-hint hint-bar" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

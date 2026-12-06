@@ -137,7 +137,7 @@ public class WeaponShooter : MonoBehaviour
     void Update()
     {
         ItemData weapon = equipment.CurrentWeapon;
-        bool canUse = weapon != null && !player.InputBlocked;
+        bool canUse = weapon != null && !player.AnyInputBlocked;
 
         //Mientras se recarga no se puede apuntar
         IsAiming = canUse && !IsReloading && aimAction.IsPressed();

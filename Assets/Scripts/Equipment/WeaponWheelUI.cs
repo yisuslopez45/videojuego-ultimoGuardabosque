@@ -76,6 +76,16 @@ public class WeaponWheelUI : MonoBehaviour
         overlay.RegisterCallback<PointerDownEvent>(OnPointerDown);
         overlay.style.display = DisplayStyle.None;
 
+        //Barra de ayudas con teclas dibujadas
+        var hints = root.Q("wheel-hints");
+        if (hints != null && hints.childCount == 0)
+        {
+            hints.Add(KeyHints.Row("Elegir", "Ratón"));
+            hints.Add(KeyHints.Row("Equipar", "Clic", "/", "Soltar Tab"));
+            hints.Add(KeyHints.Row("Cancelar", "Esc"));
+            hints.Add(KeyHints.Row("Accesorios", "I"));
+        }
+
         if (player != null) wheelAction = player.GetComponent<PlayerInput>().actions["Inventory"];
     }
 
@@ -96,7 +106,9 @@ public class WeaponWheelUI : MonoBehaviour
         if (!IsOpen)
         {
             bool otherMenuOpen = inventory != null && inventory.IsOpen;
-            if (wheelAction.WasPressedThisFrame() && !otherMenuOpen) Open();
+            //Caido (muerto) no se puede abrir
+            bool locked = player != null && player.ControlsLocked;
+            if (wheelAction.WasPressedThisFrame() && !otherMenuOpen && !locked) Open();
             return;
         }
 

@@ -56,7 +56,8 @@ public class InventoryUI : MonoBehaviour
         if (PausaUI.IsPaused || MisionUI.IsReading) return;
 
         bool wheelOpen = weaponWheel != null && weaponWheel.IsOpen;
-        if (inventoryAction != null && inventoryAction.WasPressedThisFrame() && !wheelOpen)
+        bool locked = player != null && player.ControlsLocked;
+        if (inventoryAction != null && inventoryAction.WasPressedThisFrame() && !wheelOpen && !locked)
         {
             Toggle();
         }

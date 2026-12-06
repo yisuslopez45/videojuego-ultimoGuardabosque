@@ -59,6 +59,11 @@ public class playerController : MonoBehaviour
     //Mientras esta activo (por ejemplo con el inventario abierto) el jugador no responde al input
     public bool InputBlocked { get; set; }
 
+    //Controles bloqueados por la muerte del jugador. Es independiente de InputBlocked para que
+    //abrir y cerrar la rueda de armas o el inventario no devuelva el control estando caido
+    public bool ControlsLocked { get; set; }
+    public bool AnyInputBlocked => InputBlocked || ControlsLocked;
+
     Transform cameraTransform;
 
     //IDs de los parametros del Animator (evita buscar el nombre en cada frame)
@@ -95,12 +100,12 @@ public class playerController : MonoBehaviour
         bool isGrounded = controller.isGrounded;
 
         //Con el input bloqueado no hay movimiento ni salto (la gravedad sigue actuando)
-        Vector2 input = InputBlocked ? Vector2.zero : moveInput;
-        if (InputBlocked) jumpPressed = false;
+        Vector2 input = AnyInputBlocked ? Vector2.zero : moveInput;
+        if (AnyInputBlocked) jumpPressed = false;
 
         //Agachado solo mientras Control esta presionado
         //Si hay un techo encima, se mantiene agachado aunque se suelte la tecla
-        bool wantsCrouch = InputBlocked ? isCrouching : crouchAction.IsPressed();
+        bool wantsCrouch = AnyInputBlocked ? isCrouching : crouchAction.IsPressed();
         if (wantsCrouch != isCrouching && (wantsCrouch || CanStandUp()))
         {
             SetCrouch(wantsCrouch);

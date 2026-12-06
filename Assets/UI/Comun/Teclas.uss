@@ -1,0 +1,55 @@
+/* Ayudas de controles con teclas dibujadas (las usan el HUD, la mira y la rueda de armas).
+   Las filas las crea KeyHints.cs: tecla(s) + texto. */
+
+/* Una tecla: recuadro oscuro con borde dorado, mas grueso abajo para que parezca una tecla */
+.key {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(240, 232, 214);
+    background-color: rgba(22, 30, 24, 0.95);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(222, 180, 82);
+    border-radius: 6px;
+    padding: 1px 9px 0 9px;
+    margin-right: 5px;
+    min-width: 30px;
+    -unity-text-align: middle-center;
+}
+
+/* Fila: teclas + descripcion */
+.hint-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.hint-text {
+    font-size: 19px;
+    color: rgb(240, 232, 214);
+    padding: 0;
+    margin-left: 4px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* "+" o "/" entre teclas */
+.hint-join {
+    font-size: 15px;
+    color: rgb(190, 180, 160);
+    padding: 0;
+    margin-right: 5px;
+}
+
+/* Filas en horizontal (barra de ayudas de la rueda de armas) */
+.hint-bar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.hint-bar .hint-row {
+    margin-left: 12px;
+    margin-right: 12px;
+}
