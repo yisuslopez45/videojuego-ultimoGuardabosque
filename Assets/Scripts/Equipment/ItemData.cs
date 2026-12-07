@@ -84,6 +84,22 @@ public class ItemData : ScriptableObject
     [Tooltip("Balanceo del pulso en grados (Shift lo reduce mientras dura la respiracion)")]
     public float scopeSway = 0.35f;
 
+    [Header("Arma blanca (cuerpo a cuerpo)")]
+    [Tooltip("El clic izquierdo da una estocada en lugar de disparar: no usa municion ni se apunta. " +
+             "Usa 'damage' como daño de la estocada, 'range' como alcance en metros, 'fireRate' como estocadas por segundo, " +
+             "'shotSound' como silbido de la hoja y 'noiseRadius' como el ruido que hace")]
+    public bool isMelee;
+    [Tooltip("Segundos desde que empieza la estocada hasta que la hoja golpea (fotograma de la animacion)")]
+    public float meleeHitTime = 0.3f;
+    [Tooltip("Radio de la zona de golpe delante del jugador")]
+    public float meleeRadius = 0.7f;
+    [Tooltip("Sonido de la hoja al alcanzar a alguien")]
+    public AudioClip hitSound;
+    [Tooltip("Remate silencioso por la espalda (o a un enemigo dormido): animacion de la capa de brazos")]
+    public AnimationClip animRemate;
+    [Tooltip("Segundo del remate en el que la hoja entra y el enemigo cae")]
+    public float takedownHitTime = 0.7f;
+
     [Header("Animaciones (solo armas)")]
     public AnimationClip animReposo;
     public AnimationClip animCaminar;

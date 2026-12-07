@@ -22,6 +22,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     public event Action OnDied;
 
     static readonly int DieHash = Animator.StringToHash("Morir");
+    static readonly int AsleepHash = Animator.StringToHash("Dormido");
 
     private Renderer[] renderers;
     private MaterialPropertyBlock block;
@@ -38,19 +39,23 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitDirection)
     {
         if (IsDead) return;
+        //Se mira antes de avisar del daño: la reaccion al golpe lo despierta
+        var perception = GetComponent<EnemyPerception>();
+        bool wasAsleep = perception != null && perception.IsAsleep;
         Health -= amount;
         StopCoroutine(nameof(Flash));
         StartCoroutine(nameof(Flash));
         OnDamaged?.Invoke(hitDirection);
-        if (Health <= 0f) Die();
+        if (Health <= 0f) Die(wasAsleep);
     }
 
-    void Die()
+    void Die(bool asleep)
     {
         Health = 0f;
         IsDead = true;
 
-        animator.SetTrigger(DieHash);
+        //Si estaba dormido se queda tumbado; si no, cae al suelo
+        if (!asleep) animator.SetTrigger(DieHash);
 
         //Suelta el arma (cae con fisica); el jugador puede recogerla para conseguir municion
         var equipment = GetComponent<PlayerEquipment>();
@@ -73,6 +78,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         foreach (Collider c in GetComponents<Collider>()) c.enabled = false;
         var controller = GetComponent<EnemyController>();
         if (controller != null) controller.enabled = false;
+        //Desactivar el controlador lo despierta: el que dormia sigue tumbado
+        if (asleep) animator.SetBool(AsleepHash, true);
 
         OnDied?.Invoke();
         if (corpseTime > 0f) Destroy(gameObject, corpseTime);

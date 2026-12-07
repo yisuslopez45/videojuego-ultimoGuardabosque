@@ -19,7 +19,8 @@ public enum EnemyState
     Escoltando,     //siguiendo al jefe
     Investigando,   //vio u oyo algo: va a mirar
     Combate,        //ha detectado al jugador: lo persigue y le apunta (la fase 4 añade el disparo)
-    Buscando        //perdio al jugador: revisa el ultimo sitio donde lo vio
+    Buscando,       //perdio al jugador: revisa el ultimo sitio donde lo vio
+    Durmiendo       //de noche, tumbado en su sitio de dormir
 }
 
 //Cerebro del enemigo: patrulla su ruta, vigila su puesto o escolta al jefe,
@@ -77,6 +78,7 @@ public class EnemyController : MonoBehaviour
 
     static readonly int SpeedHash = Animator.StringToHash("Speed");
     static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+    static readonly int AsleepHash = Animator.StringToHash("Dormido");
 
     private NavMeshAgent agent;
     private Animator animator;
@@ -92,6 +94,13 @@ public class EnemyController : MonoBehaviour
     private float investigateLookTimer;
     private float stateTimer;
     private int searchPointsLeft;
+    private bool lyingDown;
+
+    [Header("Noche")]
+    [Tooltip("Duerme de noche (de dia vuelve a su ruta o puesto)")]
+    public bool sleepsAtNight;
+    [Tooltip("Donde duerme (vacio = en su puesto). Su eje Z azul marca hacia donde queda tumbado")]
+    public Transform sleepSpot;
 
     private int routeIndex;
     private int routeDirection = 1;
@@ -156,6 +165,7 @@ public class EnemyController : MonoBehaviour
     {
         //Al morir se desactiva: la animacion de muerte a velocidad normal y sin apuntar
         if (animator != null) animator.speed = 1f;
+        if (animator != null) animator.SetBool(AsleepHash, false);   //para que no vuelva a la pose de dormir tras morir
         if (weaponAnimator != null) weaponAnimator.SetAiming(false);
         if (perception != null)
         {
@@ -168,6 +178,7 @@ public class EnemyController : MonoBehaviour
     void Update()
     {
         animator.SetBool(IsGroundedHash, true);
+        UpdateNightRoutine();
         if (agent.isOnNavMesh)
         {
             switch (State)
@@ -178,6 +189,7 @@ public class EnemyController : MonoBehaviour
                 case EnemyState.Investigando: UpdateInvestigate(); break;
                 case EnemyState.Combate: UpdateCombat(); break;
                 case EnemyState.Buscando: UpdateSearch(); break;
+                case EnemyState.Durmiendo: UpdateSleep(); break;
             }
         }
         if (State != EnemyState.Combate)
@@ -196,6 +208,7 @@ public class EnemyController : MonoBehaviour
     //Algo le hace sospechar (te vio un momento, oyo pasos o un disparo lejano): va a mirar
     void HandleSuspicious(Vector3 point)
     {
+        if (State == EnemyState.Durmiendo) WakeUp(false);
         if (!enabled || (!IsOnDuty && State != EnemyState.Investigando)) return;
         State = EnemyState.Investigando;
         investigatePoint = point;
@@ -209,6 +222,7 @@ public class EnemyController : MonoBehaviour
     void HandleAlerted(Vector3 point)
     {
         if (!enabled) return;
+        if (State == EnemyState.Durmiendo) WakeUp(false);
         State = EnemyState.Combate;
         waiting = false;
         repathTimer = 0f;
@@ -219,6 +233,52 @@ public class EnemyController : MonoBehaviour
     {
         if (perception == null || perception.Player == null) return;
         perception.Alert(perception.Player.position, true);
+    }
+
+    // ---------- Dormir (de noche) ----------
+
+    //Al anochecer los que duermen se van a su sitio; al amanecer se levantan y vuelven a lo suyo
+    void UpdateNightRoutine()
+    {
+        if (!sleepsAtNight || DayNightCycle.Instance == null) return;
+        bool night = DayNightCycle.Instance.IsNight;
+        if (night && IsOnDuty && perception != null && !perception.IsSuspicious) StartSleeping();
+        else if (!night && State == EnemyState.Durmiendo) WakeUp(true);
+    }
+
+    void StartSleeping()
+    {
+        State = EnemyState.Durmiendo;
+        lyingDown = false;
+        waiting = false;
+        Vector3 spot = sleepSpot != null ? sleepSpot.position : PostPosition;
+        if (agent.isOnNavMesh && NavMesh.SamplePosition(spot, out NavMeshHit hit, 2f, NavMesh.AllAreas)) GoTo(hit.position, walkSpeed);
+    }
+
+    void UpdateSleep()
+    {
+        if (lyingDown) return;
+        if (agent.pathPending || (agent.hasPath && !HasArrived())) return;
+
+        //Ha llegado: se tumba mirando hacia donde marca su sitio de dormir
+        if (agent.hasPath) agent.ResetPath();
+        Quaternion rotation = sleepSpot != null ? Quaternion.Euler(0f, sleepSpot.eulerAngles.y, 0f) : PostRotation;
+        transform.rotation = rotation;
+        lyingDown = true;
+        animator.SetBool(AsleepHash, true);
+        if (weaponAnimator != null) weaponAnimator.Lowered = true;
+        if (perception != null) perception.IsAsleep = true;
+    }
+
+    //Se despierta: de dia vuelve a su ruta o puesto; si le ha despertado un ruido, reacciona (investigar o alerta)
+    void WakeUp(bool returnToDuty)
+    {
+        lyingDown = false;
+        animator.SetBool(AsleepHash, false);
+        if (weaponAnimator != null) weaponAnimator.Lowered = false;
+        if (perception != null) perception.IsAsleep = false;
+        State = dutyState;
+        if (returnToDuty) ReturnToDuty();
     }
 
     // ---------- Investigar ----------

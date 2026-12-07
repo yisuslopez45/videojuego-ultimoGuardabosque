@@ -64,6 +64,9 @@ public class playerController : MonoBehaviour
     public bool ControlsLocked { get; set; }
     public bool AnyInputBlocked => InputBlocked || ControlsLocked;
 
+    //Obliga a ponerse de pie (por ejemplo durante el remate con el cuchillo, que se hace erguido)
+    public bool ForceStand { get; set; }
+
     Transform cameraTransform;
 
     //IDs de los parametros del Animator (evita buscar el nombre en cada frame)
@@ -105,7 +108,7 @@ public class playerController : MonoBehaviour
 
         //Agachado solo mientras Control esta presionado
         //Si hay un techo encima, se mantiene agachado aunque se suelte la tecla
-        bool wantsCrouch = AnyInputBlocked ? isCrouching : crouchAction.IsPressed();
+        bool wantsCrouch = ForceStand ? false : (AnyInputBlocked ? isCrouching : crouchAction.IsPressed());
         if (wantsCrouch != isCrouching && (wantsCrouch || CanStandUp()))
         {
             SetCrouch(wantsCrouch);

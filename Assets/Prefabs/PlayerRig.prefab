@@ -236,6 +236,7 @@ GameObject:
   - component: {fileID: 6318180121314311311}
   - component: {fileID: 2801941727599079203}
   - component: {fileID: 248733698876245370}
+  - component: {fileID: 3070991128702313090}
   m_Layer: 0
   m_Name: GuardabosquePlayer
   m_TagString: Untagged
@@ -355,6 +356,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEquipment
   inventory:
+  - {fileID: 11400000, guid: d19913c260e3e6da58a8725c52148641, type: 2}
   - {fileID: 11400000, guid: 5b5457956fd3f99548f640a71f4a4adc, type: 2}
   - {fileID: 11400000, guid: a181f051756e3155d9f73507f84b3823, type: 2}
   - {fileID: 11400000, guid: 06b2828f0e4d9c2b3bab5be89ad9769d, type: 2}
@@ -383,6 +385,7 @@ MonoBehaviour:
   weaponAnimator: {fileID: 6318180121314311311}
   player: {fileID: 6362589169943891843}
   cameraController: {fileID: 1011712517822085231}
+  melee: {fileID: 3070991128702313090}
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -416,6 +419,7 @@ MonoBehaviour:
   baseApuntar: {fileID: 7400000, guid: 31e0d0e134741a24db159c73aa9c8f68, type: 2}
   baseDisparar: {fileID: 7400000, guid: 533b9547b895a2b88a4fa581c4367c90, type: 2}
   baseRecargar: {fileID: 7400000, guid: 42979b00447baff7aaf64fd77b5f9d0d, type: 2}
+  baseRemate: {fileID: 7400000, guid: aa4c1209d3ee035ab85e4ff047465125, type: 2}
   layerBlendSpeed: 6
   spinePitchWeight: 0.8
 --- !u!114 &2801941727599079203
@@ -465,6 +469,31 @@ MonoBehaviour:
   regenRate: 8
   respawnDelay: 3
   hitShake: 1.5
+--- !u!114 &3070991128702313090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4211805703948541810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bfc238053f20ff23a9ce8b97d1c33a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeAttack
+  equipment: {fileID: 7434559234791241554}
+  weaponAnimator: {fileID: 6318180121314311311}
+  player: {fileID: 6362589169943891843}
+  cameraController: {fileID: 1011712517822085231}
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  takedownDistance: 1.8
+  takedownBackAngle: 75
+  takedownViewAngle: 75
+  takedownOffset: 0.42
+  takedownDuration: 1.9
+  volume: 0.9
 --- !u!1 &5425735496059902266
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,6 +674,7 @@ GameObject:
   - component: {fileID: 6203520858998530730}
   - component: {fileID: 5976699509321989572}
   - component: {fileID: 1183815015874826624}
+  - component: {fileID: 9123347161892799667}
   m_Layer: 0
   m_Name: HudUI
   m_TagString: Untagged
@@ -708,6 +738,7 @@ MonoBehaviour:
   weaponWheel: {fileID: 2912822212210810561}
   crosshairPixelsPerDegree: 6
   crosshairMinGap: 5
+  helpStartTime: 15
 --- !u!114 &1183815015874826624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -722,6 +753,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAwarenessUI
   maxDistance: 70
   heightOffset: 0.55
+--- !u!114 &9123347161892799667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6038738434123979934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8de2bbf73f43b14ca60559ecd022bf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimeHud
+  player: {fileID: 6362589169943891843}
+  cameraController: {fileID: 1011712517822085231}
+  fadeTime: 0.8
 --- !u!1 &8110333342708488316
 GameObject:
   m_ObjectHideFlags: 0

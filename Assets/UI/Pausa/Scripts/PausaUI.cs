@@ -61,6 +61,8 @@ public class PausaUI : MonoBehaviour
         if (weaponWheel != null && (weaponWheel.IsOpen || weaponWheel.ClosedFrame == Time.frameCount)) return;
         //Ni el que cierra la carta de mision del buzon
         if (MisionUI.IsReading || MisionUI.ClosedFrame == Time.frameCount) return;
+        //Ni el que cierra la pantalla de mision cumplida
+        if (MisionHud.ResultOpen || MisionHud.ResultClosedFrame == Time.frameCount) return;
 
         if (IsPaused) Continuar();
         else Pausar();

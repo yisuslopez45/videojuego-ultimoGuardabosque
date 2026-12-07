@@ -37,6 +37,14 @@ public class EnemyPerception : MonoBehaviour
     public float runNoiseRadius = 9f;
     public float walkNoiseRadius = 3.5f;
 
+    [Header("Noche")]
+    [Tooltip("De noche, si el jugador no esta iluminado, la distancia de vision se multiplica por esto")]
+    [Range(0.1f, 1f)] public float nightViewFactor = 0.4f;
+    [Tooltip("De noche, si el jugador no esta iluminado, la sospecha sube a esta velocidad (1 = igual que de dia)")]
+    [Range(0.1f, 1f)] public float nightDetectFactor = 0.6f;
+    [Tooltip("Dormido: oye los pasos a esta parte de la distancia normal")]
+    [Range(0f, 1f)] public float asleepHearingFactor = 0.35f;
+
     [Header("Aviso a compañeros")]
     [Tooltip("Al dar la alarma avisa a los compañeros a esta distancia")]
     public float alertRadius = 18f;
@@ -50,6 +58,10 @@ public class EnemyPerception : MonoBehaviour
     public Transform Player => playerTransform;
     public Transform Eye => eye;
     public bool IsDead => health != null && health.IsDead;
+    //Lo pone EnemyController cuando el enemigo duerme: no ve nada y oye menos
+    public bool IsAsleep { get; set; }
+    //Luz sobre el jugador (0 = a oscuras, 1 = de dia o junto a una antorcha)
+    public float PlayerLight { get; private set; } = 1f;
 
     //Avisos para EnemyController
     public event Action<Vector3> OnSuspicious;
@@ -104,13 +116,15 @@ public class EnemyPerception : MonoBehaviour
         {
             checkTimer = checkInterval;
             float distance = 0f, range = 0f;
-            CanSeePlayer = !PlayerIsDown && CheckVision(out distance, out range);
+            PlayerLight = LightSource.PlayerVisibility(playerTransform.position);
+            CanSeePlayer = !PlayerIsDown && !IsAsleep && CheckVision(out distance, out range);
             if (CanSeePlayer)
             {
                 LastKnownPosition = playerTransform.position;
                 if (distance <= instantDistance) Awareness = 1f;
                 float detectTime = Mathf.Lerp(detectTimeNear, detectTimeFar, Mathf.Clamp01(distance / Mathf.Max(range, 0.01f)));
                 float stance = player.IsCrouching ? crouchDetectFactor : (player.IsRunning ? runDetectFactor : 1f);
+                stance *= Mathf.Lerp(nightDetectFactor, 1f, PlayerLight);   //a oscuras cuesta mas reconocerte
                 Awareness += checkInterval / Mathf.Max(detectTime, 0.05f) * stance;
             }
         }
@@ -134,15 +148,20 @@ public class EnemyPerception : MonoBehaviour
     bool CheckVision(out float distance, out float range)
     {
         range = viewDistance * (player.IsCrouching ? crouchViewFactor : 1f);
+        //De noche solo te ve de lejos si estas iluminado (antorchas, fogata)
+        range *= Mathf.Lerp(nightViewFactor, 1f, PlayerLight);
         Vector3 from = eye.position;
         Vector3 chest = PlayerPoint(0.55f);
         Vector3 toPlayer = chest - from;
         distance = toPlayer.magnitude;
         if (distance > range) return false;
 
-        //Dentro del cono (solo en horizontal: desde una torre tambien ve hacia abajo)
+        //Dentro del cono (solo en horizontal: desde una torre tambien ve hacia abajo).
+        //Muy cerca te nota aunque estes a su espalda, salvo que vayas agachado: asi se le puede
+        //sorprender por detras con el cuchillo
         Vector3 flat = new Vector3(toPlayer.x, 0f, toPlayer.z);
-        if (distance > 1.5f && Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
+        bool feelsYou = distance <= 1.5f && !player.IsCrouching;
+        if (!feelsYou && Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
 
         //Linea de vision al pecho o a la cabeza
         return ClearLine(from, chest) || ClearLine(from, PlayerPoint(0.9f));
@@ -181,7 +200,7 @@ public class EnemyPerception : MonoBehaviour
     void ListenToFootsteps()
     {
         if (IsAlerted || PlayerIsDown || !player.IsGrounded || player.MoveAmount < 0.2f || player.IsCrouching) return;
-        float radius = player.IsRunning ? runNoiseRadius : walkNoiseRadius;
+        float radius = (player.IsRunning ? runNoiseRadius : walkNoiseRadius) * (IsAsleep ? asleepHearingFactor : 1f);
         float distance = Vector3.Distance(transform.position, playerTransform.position);
         if (distance > radius) return;
         //Oye algo cerca: la sospecha sube poco a poco y mira hacia el ruido

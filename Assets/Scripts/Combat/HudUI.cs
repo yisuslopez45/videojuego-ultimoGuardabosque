@@ -119,13 +119,14 @@ public class HudUI : MonoBehaviour
     {
         if (crosshair == null || equipment == null) return;
         bool hasWeapon = equipment.CurrentWeapon != null;
-        bool inventoryOpen = (inventory != null && inventory.IsOpen) || (weaponWheel != null && weaponWheel.IsOpen) || MisionUI.IsReading;
+        bool inventoryOpen = (inventory != null && inventory.IsOpen) || (weaponWheel != null && weaponWheel.IsOpen) || MisionUI.IsReading || MisionHud.ResultOpen;
         bool scoped = shooter != null && shooter.IsScoped;
 
         //La mira solo aparece mientras se apunta (clic derecho); con el catalejo se usa la suya propia
         bool aiming = shooter != null && shooter.IsAiming;
         crosshair.style.display = hasWeapon && aiming && !inventoryOpen && !scoped ? DisplayStyle.Flex : DisplayStyle.None;
-        ammoPanel.style.display = hasWeapon ? DisplayStyle.Flex : DisplayStyle.None;
+        //Las armas blancas no tienen municion
+        ammoPanel.style.display = hasWeapon && !equipment.CurrentWeapon.isMelee ? DisplayStyle.Flex : DisplayStyle.None;
         UpdateHelp(inventoryOpen || scoped);
         UpdatePrompt(hasWeapon && !inventoryOpen);
         UpdateScope(scoped);
@@ -156,7 +157,8 @@ public class HudUI : MonoBehaviour
             rows.Add(KeyHints.Row("Agacharse (sigilo)", "Ctrl"));
             rows.Add(KeyHints.Row("Saltar", "Espacio"));
             rows.Add(KeyHints.Row("Apuntar", "Clic der."));
-            rows.Add(KeyHints.Row("Disparar", "Clic izq."));
+            rows.Add(KeyHints.Row("Disparar / atacar con el cuchillo", "Clic izq."));
+            rows.Add(KeyHints.Row("Con el cuchillo, agachado y por la espalda: eliminar en silencio", "Clic izq."));
             rows.Add(KeyHints.Row("Recargar", "R"));
             rows.Add(KeyHints.Row("Rueda de armas (mantener)", "Tab"));
             rows.Add(KeyHints.Row("Accesorios", "I"));
@@ -194,7 +196,8 @@ public class HudUI : MonoBehaviour
         helpChip.EnableInClassList("help-chip--visible", !helpVisible && !otherUiOpen && !dead);
     }
 
-    //Aviso grande abajo en el centro cuando hay que hacer algo: recargar, o que no queda municion
+    //Aviso grande abajo en el centro cuando hay que hacer algo: recargar, que no queda municion
+    //o que se puede eliminar en silencio a un enemigo con el cuchillo
     void UpdatePrompt(bool canShow)
     {
         if (prompt == null) return;
@@ -203,7 +206,17 @@ public class HudUI : MonoBehaviour
         bool warning = false;
         if (canShow && !dead && shooter != null && equipment.CurrentWeapon != null)
         {
-            if (shooter.IsReloading) text = "Recargando...";
+            MeleeAttack melee = shooter.melee;
+            if (equipment.CurrentWeapon.isMelee)
+            {
+                //Remate silencioso disponible: enemigo de espaldas o dormido al alcance
+                if (melee != null && melee.TakedownTarget != null)
+                {
+                    key = "Clic izq.";
+                    text = melee.TargetAsleep ? "Eliminar mientras duerme" : "Eliminar en silencio";
+                }
+            }
+            else if (shooter.IsReloading) text = "Recargando...";
             else if (shooter.MagazineAmmo == 0 && shooter.ReserveAmmo > 0) { key = "R"; text = "Recargar"; }
             else if (shooter.MagazineAmmo == 0) { text = "Sin munición"; warning = true; }
         }

@@ -101,7 +101,7 @@ public class WeaponWheelUI : MonoBehaviour
 
     void Update()
     {
-        if (wheelAction == null || equipment == null || PausaUI.IsPaused || MisionUI.IsReading) return;
+        if (wheelAction == null || equipment == null || PausaUI.IsPaused || MisionUI.IsReading || MisionHud.ResultOpen) return;
 
         if (!IsOpen)
         {
@@ -293,7 +293,8 @@ public class WeaponWheelUI : MonoBehaviour
             slots[i].Q<Label>("badge").style.display = i == equipped ? DisplayStyle.Flex : DisplayStyle.None;
 
             var ammo = slots[i].Q<Label>("ammo");
-            if (item != null && shooter != null)
+            if (item != null && item.isMelee) ammo.text = "";
+            else if (item != null && shooter != null)
             {
                 shooter.GetAmmoCounts(item, out int mag, out int reserve);
                 ammo.text = mag + " / " + reserve;
@@ -330,7 +331,12 @@ public class WeaponWheelUI : MonoBehaviour
         else
         {
             nameLabel.text = item.displayName;
-            if (shooter != null)
+            if (item.isMelee)
+            {
+                magLabel.text = "";
+                reserveLabel.text = "Arma blanca · silenciosa";
+            }
+            else if (shooter != null)
             {
                 shooter.GetAmmoCounts(item, out int mag, out int reserve);
                 magLabel.text = mag.ToString();
