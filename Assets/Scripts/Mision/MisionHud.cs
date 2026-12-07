@@ -222,7 +222,7 @@ public class MisionHud : MonoBehaviour
         if (mission.Completed) text = "Los osos ya corren hacia el bosque.";
         else if (mission.HuntersDone) text = "Abre las jaulas del fuerte: mantén E delante de la puerta.";
         else if (!night) text = "De día los cazadores están despiertos y alerta. Descansa junto a una fogata y entra de noche.";
-        else text = "De noche casi todos duermen: entra agachado y usa el cuchillo para no hacer ruido.";
+        else text = "De noche te ven peor y algunos duermen: entra agachado, evita las antorchas y usa el cuchillo.";
         tip.text = text;
         tip.EnableInClassList("objectives-tip--night", night && !mission.Completed);
     }
