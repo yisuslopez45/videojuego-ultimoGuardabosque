@@ -16,6 +16,8 @@ public class WeaponAnimator : MonoBehaviour
     public AnimationClip baseApuntar;
     public AnimationClip baseDisparar;
     public AnimationClip baseRecargar;
+    [Tooltip("Clip del estado 'Remate' (remate silencioso con arma blanca)")]
+    public AnimationClip baseRemate;
 
     [Header("Mezcla")]
     [Tooltip("Velocidad con la que los brazos pasan a sostener el arma (o la sueltan)")]
@@ -25,6 +27,8 @@ public class WeaponAnimator : MonoBehaviour
 
     //Angulo vertical de la camara (lo pone WeaponShooter cada frame)
     public float AimPitch { get; set; }
+    //Brazos sueltos aunque lleve arma (por ejemplo un enemigo dormido)
+    public bool Lowered { get; set; }
 
     static readonly int AimingHash = Animator.StringToHash("Apuntando");
     static readonly int FireHash = Animator.StringToHash("Disparar");
@@ -32,6 +36,7 @@ public class WeaponAnimator : MonoBehaviour
     static readonly int ReloadSpeedHash = Animator.StringToHash("VelocidadRecarga");
     static readonly int AimTagHash = Animator.StringToHash("Apuntar");
     static readonly int HoldStateHash = Animator.StringToHash("Sostener");
+    static readonly int TakedownHash = Animator.StringToHash("Remate");
 
     private Animator animator;
     private AnimatorOverrideController overrides;
@@ -85,11 +90,13 @@ public class WeaponAnimator : MonoBehaviour
         AddOverride(baseApuntar, weapon.animApuntar);
         AddOverride(baseDisparar, weapon.animDisparar);
         AddOverride(baseRecargar, weapon.animRecargar);
+        AddOverride(baseRemate, weapon.animRemate);
         overrides.ApplyOverrides(overrideList);
 
         //Empieza la nueva arma desde la pose de sostener (cancela un disparo o una recarga a medias)
         animator.ResetTrigger(FireHash);
         animator.ResetTrigger(ReloadHash);
+        animator.ResetTrigger(TakedownHash);
         animator.Play(HoldStateHash, layer, 0f);
     }
 
@@ -101,7 +108,8 @@ public class WeaponAnimator : MonoBehaviour
     void Update()
     {
         if (layer < 0) return;
-        float w = Mathf.MoveTowards(animator.GetLayerWeight(layer), layerTarget, layerBlendSpeed * Time.deltaTime);
+        float target = Lowered ? 0f : layerTarget;
+        float w = Mathf.MoveTowards(animator.GetLayerWeight(layer), target, layerBlendSpeed * Time.deltaTime);
         animator.SetLayerWeight(layer, w);
     }
 
@@ -116,6 +124,14 @@ public class WeaponAnimator : MonoBehaviour
     {
         animator.ResetTrigger(ReloadHash);
         animator.SetTrigger(FireHash);
+    }
+
+    //Remate silencioso por la espalda (arma blanca)
+    public void PlayTakedown()
+    {
+        animator.ResetTrigger(FireHash);
+        animator.ResetTrigger(ReloadHash);
+        animator.SetTrigger(TakedownHash);
     }
 
     //La animacion de recarga se ajusta para durar 'duration' segundos

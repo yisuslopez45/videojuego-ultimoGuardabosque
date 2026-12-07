@@ -13,6 +13,8 @@ public class WeaponShooter : MonoBehaviour
     public WeaponAnimator weaponAnimator;
     public playerController player;
     public CamaraController cameraController;
+    [Tooltip("Ataques con arma blanca (estocada y remate): se usa cuando el arma en la mano es un cuchillo")]
+    public MeleeAttack melee;
 
     [Header("Impactos")]
     public LayerMask hitMask = ~0;
@@ -137,10 +139,11 @@ public class WeaponShooter : MonoBehaviour
     void Update()
     {
         ItemData weapon = equipment.CurrentWeapon;
-        bool canUse = weapon != null && !player.InputBlocked;
+        bool canUse = weapon != null && !player.AnyInputBlocked;
+        bool isMelee = weapon != null && weapon.isMelee;
 
-        //Mientras se recarga no se puede apuntar
-        IsAiming = canUse && !IsReloading && aimAction.IsPressed();
+        //Mientras se recarga no se puede apuntar; con un arma blanca tampoco
+        IsAiming = canUse && !isMelee && !IsReloading && aimAction.IsPressed();
         lookAheadTimer -= Time.deltaTime;
         player.IsAiming = IsAiming || (canUse && lookAheadTimer > 0f);
         cameraController.IsAiming = IsAiming;
@@ -159,6 +162,14 @@ public class WeaponShooter : MonoBehaviour
 
         UpdateTracer();
         if (!canUse) return;
+
+        //Arma blanca: estocada o remate silencioso, sin municion ni recarga
+        if (isMelee)
+        {
+            if (attackAction.WasPressedThisFrame() && melee != null && melee.Attack(weapon))
+                lookAheadTimer = hipFireLookTime;
+            return;
+        }
 
         if (reloadAction.WasPressedThisFrame()) StartReload();
 
@@ -356,7 +367,7 @@ public class WeaponShooter : MonoBehaviour
     {
         ItemData weapon = equipment.CurrentWeapon;
         AmmoState state = GetAmmo(weapon);
-        if (weapon == null || IsReloading || state.magazine >= weapon.magazineSize || state.reserve <= 0) return;
+        if (weapon == null || weapon.isMelee || IsReloading || state.magazine >= weapon.magazineSize || state.reserve <= 0) return;
         reloadRoutine = StartCoroutine(Reload(weapon, state));
     }
 

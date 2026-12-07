@@ -19,6 +19,8 @@ public class MisionUI : MonoBehaviour
     public static bool IsReading { get; private set; }
     //Frame en que se cerro: la pausa lo usa para no abrirse con el mismo Esc
     public static int ClosedFrame { get; private set; } = -1;
+    //Se lanza al pulsar "Aceptar mision" en la ultima pagina (cerrar con Esc no la acepta)
+    public static event System.Action<MisionData> OnAceptada;
 
     private VisualElement overlay, cartel, hojaOsos, pieCartel, pieOsos, controles;
     private Label prompt, subtitulo, encabezado, dialogoCartel, tituloOsos, dialogoOsos, contador;
@@ -164,7 +166,12 @@ public class MisionUI : MonoBehaviour
             return;
         }
         if (pagina + 1 < paginas.Count) MostrarPagina(pagina + 1);
-        else Cerrar();
+        else
+        {
+            MisionData aceptada = mision;
+            Cerrar();
+            OnAceptada?.Invoke(aceptada);
+        }
     }
 
     //Clic en cualquier parte de la carta (el boton ya tiene su propio evento)

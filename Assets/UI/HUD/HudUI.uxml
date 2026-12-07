@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="HudUI.uss" />
+    <Style src="../Comun/Teclas.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <!-- Borde rojo al recibir daño (la textura la genera HudUI.cs) -->
         <ui:VisualElement name="damage-vignette" class="damage-vignette" picking-mode="Ignore" />
@@ -13,8 +14,8 @@
                         <ui:VisualElement name="scope-breath-fill" class="scope-breath-fill" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label text="Shift: contener la respiración" class="scope-hint" picking-mode="Ignore" />
-                <ui:Label text="Rueda del ratón: zoom" class="scope-hint scope-hint--next" picking-mode="Ignore" />
+                <!-- Ayudas de la mira (las crea HudUI.cs con teclas dibujadas) -->
+                <ui:VisualElement name="scope-hints" class="scope-hints" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore">
@@ -48,6 +49,17 @@
             <ui:Label text="Has caído" class="death-title" picking-mode="Ignore" />
             <ui:Label text="Reapareciendo..." class="death-subtitle" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Label name="controls-hint" text="Clic der.: apuntar   ·   Clic izq.: disparar   ·   R: recargar   ·   Tab: armas   ·   I: accesorios" class="controls-hint" picking-mode="Ignore" />
+        <!-- Panel de controles (se muestra al empezar y con H); las filas las crea HudUI.cs -->
+        <ui:VisualElement name="help-panel" class="help-panel" picking-mode="Ignore">
+            <ui:Label text="Controles" class="help-title" picking-mode="Ignore" />
+            <ui:VisualElement name="help-rows" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <!-- Recordatorio pequeño cuando el panel esta oculto: [H] Ayuda -->
+        <ui:VisualElement name="help-chip" class="help-chip" picking-mode="Ignore" />
+        <!-- Aviso contextual grande abajo en el centro: [R] Recargar, Recargando..., Sin munición -->
+        <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+            <ui:Label name="prompt-key" text="R" class="key prompt-key" picking-mode="Ignore" />
+            <ui:Label name="prompt-text" text="Recargar" class="prompt-text" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

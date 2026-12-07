@@ -207,10 +207,10 @@
 
 .wheel-hint {
     position: absolute;
-    bottom: 36px;
-    font-size: 16px;
-    color: var(--texto-suave);
-    background-color: rgba(28, 38, 30, 0.75);
-    border-radius: 6px;
-    padding: 6px 14px;
+    bottom: 32px;
+    background-color: rgba(22, 30, 24, 0.88);
+    border-width: 2px;
+    border-color: rgb(122, 84, 52);
+    border-radius: 10px;
+    padding: 8px 10px;
 }

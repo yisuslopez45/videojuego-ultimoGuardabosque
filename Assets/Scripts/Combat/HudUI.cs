@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 //HUD del jugador: mira, municion, vida, resistencia, mira del catalejo, daño recibido y avisos
@@ -13,13 +14,22 @@ public class HudUI : MonoBehaviour
     [Tooltip("Pixeles de separacion de la mira por cada grado de dispersion")]
     public float crosshairPixelsPerDegree = 6f;
     public float crosshairMinGap = 5f;
+    [Tooltip("Segundos que se ve el panel de controles al empezar (luego se recoge; H lo muestra u oculta)")]
+    public float helpStartTime = 15f;
 
     private VisualElement crosshair, ammoPanel, top, bottom, left, right;
     private VisualElement scopeLayer, breathFill;
     private VisualElement stamina, staminaFill;
     private ScopeOverlay scopeOverlay;
     private Label scopeZoom;
-    private Label weaponName, magLabel, reserveLabel, reloadLabel, controlsHint;
+    private Label weaponName, magLabel, reserveLabel, reloadLabel;
+
+    //Ayudas: panel de controles (H), recordatorio [H] Ayuda y aviso contextual grande
+    private VisualElement helpPanel, helpChip, prompt;
+    private Label promptKey, promptText;
+    private InputAction helpAction;
+    private bool helpVisible = true;
+    private float helpTimer;
     private float gap;
 
     //Vida, daño y avisos
@@ -47,7 +57,15 @@ public class HudUI : MonoBehaviour
         magLabel = root.Q<Label>("ammo-mag");
         reserveLabel = root.Q<Label>("ammo-reserve");
         reloadLabel = root.Q<Label>("reload");
-        controlsHint = root.Q<Label>("controls-hint");
+        helpPanel = root.Q("help-panel");
+        helpChip = root.Q("help-chip");
+        prompt = root.Q("prompt");
+        promptKey = root.Q<Label>("prompt-key");
+        promptText = root.Q<Label>("prompt-text");
+        BuildHelp(root);
+        helpTimer = helpStartTime;
+        if (shooter != null && shooter.player != null)
+            helpAction = shooter.player.GetComponent<PlayerInput>().actions.FindAction("Help");
         scopeLayer = root.Q("scope-layer");
         stamina = root.Q("stamina");
         staminaFill = root.Q("stamina-fill");
@@ -101,14 +119,16 @@ public class HudUI : MonoBehaviour
     {
         if (crosshair == null || equipment == null) return;
         bool hasWeapon = equipment.CurrentWeapon != null;
-        bool inventoryOpen = (inventory != null && inventory.IsOpen) || (weaponWheel != null && weaponWheel.IsOpen) || MisionUI.IsReading;
+        bool inventoryOpen = (inventory != null && inventory.IsOpen) || (weaponWheel != null && weaponWheel.IsOpen) || MisionUI.IsReading || MisionHud.ResultOpen;
         bool scoped = shooter != null && shooter.IsScoped;
 
         //La mira solo aparece mientras se apunta (clic derecho); con el catalejo se usa la suya propia
         bool aiming = shooter != null && shooter.IsAiming;
         crosshair.style.display = hasWeapon && aiming && !inventoryOpen && !scoped ? DisplayStyle.Flex : DisplayStyle.None;
-        ammoPanel.style.display = hasWeapon ? DisplayStyle.Flex : DisplayStyle.None;
-        controlsHint.style.display = hasWeapon && !inventoryOpen && !scoped ? DisplayStyle.Flex : DisplayStyle.None;
+        //Las armas blancas no tienen municion
+        ammoPanel.style.display = hasWeapon && !equipment.CurrentWeapon.isMelee ? DisplayStyle.Flex : DisplayStyle.None;
+        UpdateHelp(inventoryOpen || scoped);
+        UpdatePrompt(hasWeapon && !inventoryOpen);
         UpdateScope(scoped);
         UpdateStamina();
         UpdateHealth();
@@ -122,6 +142,91 @@ public class HudUI : MonoBehaviour
         bottom.style.top = gap;
         left.style.left = -gap - 12f;
         right.style.left = gap;
+    }
+
+    // ---------- Ayudas ----------
+
+    //Filas del panel de controles y de la mira, con las teclas dibujadas
+    void BuildHelp(VisualElement root)
+    {
+        var rows = root.Q("help-rows");
+        if (rows != null && rows.childCount == 0)
+        {
+            rows.Add(KeyHints.Row("Moverse", "W", "A", "S", "D"));
+            rows.Add(KeyHints.Row("Correr", "Shift"));
+            rows.Add(KeyHints.Row("Agacharse (sigilo)", "Ctrl"));
+            rows.Add(KeyHints.Row("Saltar", "Espacio"));
+            rows.Add(KeyHints.Row("Apuntar", "Clic der."));
+            rows.Add(KeyHints.Row("Disparar / atacar con el cuchillo", "Clic izq."));
+            rows.Add(KeyHints.Row("Con el cuchillo, agachado y por la espalda: eliminar en silencio", "Clic izq."));
+            rows.Add(KeyHints.Row("Recargar", "R"));
+            rows.Add(KeyHints.Row("Rueda de armas (mantener)", "Tab"));
+            rows.Add(KeyHints.Row("Accesorios", "I"));
+            rows.Add(KeyHints.Row("Mostrar / ocultar ayuda", "H"));
+        }
+        if (helpChip != null && helpChip.childCount == 0) helpChip.Add(KeyHints.Row("Ayuda", "H"));
+
+        var scopeHints = root.Q("scope-hints");
+        if (scopeHints != null && scopeHints.childCount == 0)
+        {
+            scopeHints.Add(KeyHints.Row("Contener la respiración", "Shift"));
+            scopeHints.Add(KeyHints.Row("Zoom", "Rueda"));
+            scopeHints.Add(KeyHints.Row("Disparar", "Clic izq."));
+        }
+    }
+
+    //H muestra u oculta el panel; al empezar se ve unos segundos y luego se recoge solo
+    void UpdateHelp(bool otherUiOpen)
+    {
+        if (helpPanel == null) return;
+        if (helpAction != null && helpAction.WasPressedThisFrame())
+        {
+            helpVisible = !helpVisible;
+            helpTimer = 0f;
+        }
+        if (helpTimer > 0f)
+        {
+            helpTimer -= Time.deltaTime;
+            if (helpTimer <= 0f) helpVisible = false;
+        }
+
+        bool dead = playerHealth != null && playerHealth.IsDead;
+        bool show = helpVisible && !otherUiOpen && !dead;
+        helpPanel.EnableInClassList("help-panel--hidden", !show);
+        helpChip.EnableInClassList("help-chip--visible", !helpVisible && !otherUiOpen && !dead);
+    }
+
+    //Aviso grande abajo en el centro cuando hay que hacer algo: recargar, que no queda municion
+    //o que se puede eliminar en silencio a un enemigo con el cuchillo
+    void UpdatePrompt(bool canShow)
+    {
+        if (prompt == null) return;
+        bool dead = playerHealth != null && playerHealth.IsDead;
+        string key = null, text = null;
+        bool warning = false;
+        if (canShow && !dead && shooter != null && equipment.CurrentWeapon != null)
+        {
+            MeleeAttack melee = shooter.melee;
+            if (equipment.CurrentWeapon.isMelee)
+            {
+                //Remate silencioso disponible: enemigo de espaldas o dormido al alcance
+                if (melee != null && melee.TakedownTarget != null)
+                {
+                    key = "Clic izq.";
+                    text = melee.TargetAsleep ? "Eliminar mientras duerme" : "Eliminar en silencio";
+                }
+            }
+            else if (shooter.IsReloading) text = "Recargando...";
+            else if (shooter.MagazineAmmo == 0 && shooter.ReserveAmmo > 0) { key = "R"; text = "Recargar"; }
+            else if (shooter.MagazineAmmo == 0) { text = "Sin munición"; warning = true; }
+        }
+
+        prompt.style.display = text != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (text == null) return;
+        promptKey.style.display = key != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (key != null) promptKey.text = key;
+        promptText.text = text;
+        prompt.EnableInClassList("prompt--warning", warning);
     }
 
     // ---------- Vida y daño ----------
@@ -229,9 +334,7 @@ public class HudUI : MonoBehaviour
         magLabel.text = shooter.MagazineAmmo.ToString();
         reserveLabel.text = "/ " + shooter.ReserveAmmo;
         magLabel.EnableInClassList("ammo-mag--empty", shooter.MagazineAmmo == 0);
-        reloadLabel.text = shooter.IsReloading
-            ? "Recargando..."
-            : (shooter.MagazineAmmo == 0 ? (shooter.ReserveAmmo > 0 ? "Pulsa R para recargar" : "Sin municion") : "");
-        reloadLabel.style.display = reloadLabel.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        //El aviso de recarga se muestra en grande abajo en el centro (UpdatePrompt)
+        reloadLabel.style.display = DisplayStyle.None;
     }
 }

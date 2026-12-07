@@ -64,7 +64,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     IEnumerator DieAndRespawn()
     {
         IsDead = true;
-        if (player != null) player.InputBlocked = true;
+        //Sin moverse, saltar, agacharse ni disparar hasta reaparecer; se cierran la rueda y el inventario
+        if (player != null) player.ControlsLocked = true;
+        var wheel = FindFirstObjectByType<WeaponWheelUI>();
+        if (wheel != null && wheel.IsOpen) wheel.Close(false);
+        var inventory = FindFirstObjectByType<InventoryUI>();
+        if (inventory != null && inventory.IsOpen) inventory.Close();
         animator.SetTrigger(DieHash);
         OnDied?.Invoke();
 
@@ -76,7 +81,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         animator.Play(LocomotionHash, 0, 0f);
         Health = maxHealth;
         IsDead = false;
-        if (player != null) player.InputBlocked = false;
+        if (player != null) player.ControlsLocked = false;
         OnRespawned?.Invoke();
     }
 }

@@ -31,7 +31,7 @@ public class BuzonInteractivo : MonoBehaviour
 
     void Update()
     {
-        if (!jugadorCerca || misionUI == null || MisionUI.IsReading || PausaUI.IsPaused) return;
+        if (!jugadorCerca || misionUI == null || MisionUI.IsReading || PausaUI.IsPaused || MisionHud.ResultOpen) return;
 
         //Al cerrar la carta el aviso vuelve a aparecer mientras el jugador siga cerca
         misionUI.MostrarAviso(true);

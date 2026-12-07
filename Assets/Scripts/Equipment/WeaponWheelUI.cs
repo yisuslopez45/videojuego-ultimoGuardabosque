@@ -76,6 +76,16 @@ public class WeaponWheelUI : MonoBehaviour
         overlay.RegisterCallback<PointerDownEvent>(OnPointerDown);
         overlay.style.display = DisplayStyle.None;
 
+        //Barra de ayudas con teclas dibujadas
+        var hints = root.Q("wheel-hints");
+        if (hints != null && hints.childCount == 0)
+        {
+            hints.Add(KeyHints.Row("Elegir", "Ratón"));
+            hints.Add(KeyHints.Row("Equipar", "Clic", "/", "Soltar Tab"));
+            hints.Add(KeyHints.Row("Cancelar", "Esc"));
+            hints.Add(KeyHints.Row("Accesorios", "I"));
+        }
+
         if (player != null) wheelAction = player.GetComponent<PlayerInput>().actions["Inventory"];
     }
 
@@ -91,12 +101,14 @@ public class WeaponWheelUI : MonoBehaviour
 
     void Update()
     {
-        if (wheelAction == null || equipment == null || PausaUI.IsPaused || MisionUI.IsReading) return;
+        if (wheelAction == null || equipment == null || PausaUI.IsPaused || MisionUI.IsReading || MisionHud.ResultOpen) return;
 
         if (!IsOpen)
         {
             bool otherMenuOpen = inventory != null && inventory.IsOpen;
-            if (wheelAction.WasPressedThisFrame() && !otherMenuOpen) Open();
+            //Caido (muerto) no se puede abrir
+            bool locked = player != null && player.ControlsLocked;
+            if (wheelAction.WasPressedThisFrame() && !otherMenuOpen && !locked) Open();
             return;
         }
 
@@ -281,7 +293,8 @@ public class WeaponWheelUI : MonoBehaviour
             slots[i].Q<Label>("badge").style.display = i == equipped ? DisplayStyle.Flex : DisplayStyle.None;
 
             var ammo = slots[i].Q<Label>("ammo");
-            if (item != null && shooter != null)
+            if (item != null && item.isMelee) ammo.text = "";
+            else if (item != null && shooter != null)
             {
                 shooter.GetAmmoCounts(item, out int mag, out int reserve);
                 ammo.text = mag + " / " + reserve;
@@ -318,7 +331,12 @@ public class WeaponWheelUI : MonoBehaviour
         else
         {
             nameLabel.text = item.displayName;
-            if (shooter != null)
+            if (item.isMelee)
+            {
+                magLabel.text = "";
+                reserveLabel.text = "Arma blanca · silenciosa";
+            }
+            else if (shooter != null)
             {
                 shooter.GetAmmoCounts(item, out int mag, out int reserve);
                 magLabel.text = mag.ToString();
